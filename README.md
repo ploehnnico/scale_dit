@@ -1,3 +1,7 @@
+# Practical Image & Vision Synthesis - Scale extrapolation in diffusion transformers
+
+[Documentation](./docs.md)
+
 # Diffusion
 Basics codebase for inference on CompVis internal diffusion transformer checkpoints. Do not distribute.
 
