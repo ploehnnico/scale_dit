@@ -73,7 +73,7 @@ class AxialRoPE2D(AxialRoPEBase):
     def forward(self, pos):
         theta_h = pos[..., None, 0:1] * self.freqs[0].to(pos.dtype)
         theta_w = pos[..., None, 1:2] * self.freqs[1].to(pos.dtype)
-        return torch.cat((theta_h, theta_w), dim=-1) * 0.5
+        return torch.cat((theta_h, theta_w), dim=-1) * 2 
 
 
 def make_axial_pos_2d(h, w, pixel_aspect_ratio=1.0, align_corners=False, dtype=None, device=None, relative_pos=True):
