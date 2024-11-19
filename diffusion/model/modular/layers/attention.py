@@ -119,6 +119,9 @@ class CondAttentionBlock(nn.Module):
         self.pos_emb = AxialRoPE2D(d_head // 2, self.n_heads)
         self.dropout = nn.Dropout(dropout)
         self.out_proj = apply_wd(zero_init(Linear(d_model, d_model, bias=False)))
+        ###################################
+        self.scale_rope = 1.0
+        ###################################
 
     def extra_repr(self):
         return f"d_head={self.d_head},"
@@ -132,7 +135,7 @@ class CondAttentionBlock(nn.Module):
 
         q, k, v = rearrange(qkv, "n l (t nh e) -> t n nh l e", t=3, e=self.d_head)
         q, k = scale_for_cosine_sim(q, k, self.scale[:, None, None], 1e-6)
-        theta = theta.movedim(-2, -3)
+        theta = theta.movedim(-2, -3) * self.scale_rope
         q = self.pos_emb.apply_emb(q, theta)
         k = self.pos_emb.apply_emb(k, theta)
 
