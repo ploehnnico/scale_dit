@@ -30,13 +30,13 @@ In our case the trianihng data images are 256x256px.
 
 ### Images with intended Size
 
-![A Photo Of A Dog 256px](images\PhotoOfADog256.png)
-![A Photo of A House With A Brick Roof 256px](images\PhotoOfAHouseWithABrickRoof256.png)
+![A Photo Of A Dog 256px](images/PhotoOfADog256.png)
+![A Photo of A House With A Brick Roof 256px](images/PhotoOfAHouseWithABrickRoof256.png)
 
 ### Images with double the intended Size
 
-![A Photo Of A Dog 512px](images\PhotoOfADog512.png)
-![A Photo of A House With A Brick Roof 512px](images\PhotoOfAHouseWithABrickRoof512.png)
+![A Photo Of A Dog 512px](images/PhotoOfADog512.png)
+![A Photo of A House With A Brick Roof 512px](images/PhotoOfAHouseWithABrickRoof512.png)
 
 Next we tried to manipulate the theta value from the RoPE in order to overcome this problem.
 The Idea is for a image double in size the theta value has to be half the original value (one). 
@@ -44,5 +44,5 @@ For completness we tested also for to increse the value of theta.
 
 ### Theta Value Comparison on Images Double the Size (House)
 
-![Theta Value Comparison](images\ThetaValueComparison.jpeg)
+![Theta Value Comparison](images/ThetaValueComparison.jpeg)
 
