@@ -121,6 +121,7 @@ class CondAttentionBlock(nn.Module):
         self.out_proj = apply_wd(zero_init(Linear(d_model, d_model, bias=False)))
         ###################################
         self.scale_rope = 1.0
+        self.attention_scale = lambda num_tokens : 1.0 
         ###################################
 
     def extra_repr(self):
@@ -132,14 +133,18 @@ class CondAttentionBlock(nn.Module):
         qkv = self.qkv_proj(x)
         pos = pos.to(qkv.dtype)
         theta = self.pos_emb(pos)
-
         q, k, v = rearrange(qkv, "n l (t nh e) -> t n nh l e", t=3, e=self.d_head)
         q, k = scale_for_cosine_sim(q, k, self.scale[:, None, None], 1e-6)
         theta = theta.movedim(-2, -3) * self.scale_rope
         q = self.pos_emb.apply_emb(q, theta)
         k = self.pos_emb.apply_emb(k, theta)
 
-        x = F.scaled_dot_product_attention(q, k, v, scale=1.0)
+        ######################################################
+        num_tokens = x.shape[1]
+        scale = self.attention_scale(num_tokens)
+        ######################################################
+
+        x = F.scaled_dot_product_attention(q, k, v, scale=scale)
         x = rearrange(x, "n nh l e -> n l (nh e)")
 
         x = self.dropout(x)
