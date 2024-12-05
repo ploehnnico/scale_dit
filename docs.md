@@ -46,3 +46,14 @@ For completness we tested also for to increse the value of theta.
 
 ![Theta Value Comparison](images/ThetaValueComparison.jpeg)
 
+
+## 2. Step ToDo's
+
+- array speichern nach ../../mount/MyDrive
+- attention scale paper: attention_scale = lambda num_tokens : np.math.logn((num_tokens/4),num_tokens)
+- other paper?
+- CIP Pool 
+- Log raum -> Lin raum in rope?
+- Experimente:
+    - seed mit 4 Bildern, 2 Motive; Nico: Landschaft, Hund; Linus: Haus, Portrait
+    - Base, *2, theta plot, only attention scale, combination both (1.5 theta +others)
