@@ -4,6 +4,8 @@
 - [Rope](https://arxiv.org/pdf/2104.09864)
 - [DiT](https://arxiv.org/abs/2212.09748)
 - [ScaleCrafter](https://arxiv.org/abs/2310.07702)
+- [Training-free Diffusion Model Adaptation](https://arxiv.org/abs/2306.08645)
+- [Lumina-Next](https://arxiv.org/abs/2406.18583)
 
 
 ## Problem
@@ -50,6 +52,7 @@ For completness we tested also for to increse the value of theta.
 ## 2. Step ToDo's
 
 - array speichern nach ../../mount/MyDrive
+- [Numpy Save Link](https://numpy.org/doc/stable/reference/generated/numpy.save.html)
 - attention scale paper: attention_scale = lambda num_tokens : np.math.logn((num_tokens/4),num_tokens)
 - other paper?
 - CIP Pool 
