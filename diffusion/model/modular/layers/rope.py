@@ -87,7 +87,7 @@ class NTKAwareAxialRope2D(AxialRoPEBase):
     
 
         freqs = torch.stack([torch.tensor([b ** (-4 * i / dim) for i in range(1, n_heads * dim // 4 + 1)], 
-                                        dtype=torch.float32)] *2)
+                                        dtype=torch.float32).cuda()] *2)
         self.freqs = nn.Parameter(freqs.view(2, dim // 4, n_heads).mT.contiguous(), requires_grad=learnable_freqs)
 
     def extra_repr(self):
