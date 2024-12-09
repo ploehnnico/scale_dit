@@ -112,21 +112,21 @@ Our results:
 
 ### Brick House
 #### R1.0 A1.5
-![](images/Brickhouse/BrickHouse_R1_A15.png)
+![](images/BrickHouse/BrickHouse_R1_A15.png)
 #### R1.0 A0.5
-![](images/Brickhouse/BrickHouse_R1_A05.png)
+![](images/BrickHouse/BrickHouse_R1_A05.png)
 #### R1.0 A1.1
-![](images/Brickhouse/BrickHouse_R1_A11.png)
+![](images/BrickHouse/BrickHouse_R1_A11.png)
 #### R1.1 A1.0
-![](images/Brickhouse/BrickHouse_R11_A10.png)
+![](images/BrickHouse/BrickHouse_R11_A10.png)
 #### R1.2 A1.5
-![](images/Brickhouse/BrickHouse_R12_A15.png)
+![](images/BrickHouse/BrickHouse_R12_A15.png)
 #### R1.5 A1.2
-![](images/Brickhouse/BrickHouse_R15_A12.png)
+![](images/BrickHouse/BrickHouse_R15_A12.png)
 #### R1.5 A2.0
-![](images/Brickhouse/BrickHouse_R15_A20.png)
+![](images/BrickHouse/BrickHouse_R15_A20.png)
 #### R1.5 A (Paper)
-![](images/Brickhouse/BrickHouse_R15_AttScalePaper.png)
+![](images/BrickHouse/BrickHouse_R15_AttScalePaper.png)
 
 
 ### Portrait
