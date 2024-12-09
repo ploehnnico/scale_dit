@@ -6,6 +6,8 @@
 - [ScaleCrafter](https://arxiv.org/abs/2310.07702)
 - [Training-free Diffusion Model Adaptation](https://arxiv.org/abs/2306.08645)
 - [Lumina-Next](https://arxiv.org/abs/2406.18583)
+- [YaRN](https://arxiv.org/abs/2309.00071)
+- [HDit](https://arxiv.org/abs/2401.11605)
 
 
 ## Problem
