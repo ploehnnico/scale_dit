@@ -2,8 +2,8 @@ import torch
 from torch import nn
 import math
 from k_diffusion.models.axial_rope import bounding_box, centers, make_grid
-#from k_diffusion.models.image_transformer_v2 import apply_rotary_emb, apply_rotary_emb_
-from diffusion.model.modular.layers.custom_rope import apply_rotary_emb, apply_rotary_emb_
+from k_diffusion.models.image_transformer_v2 import apply_rotary_emb, apply_rotary_emb_
+#from diffusion.model.modular.layers.custom_rope import apply_rotary_emb, apply_rotary_emb_
 from abc import ABC, abstractmethod
 
 
