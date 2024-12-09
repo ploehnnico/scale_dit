@@ -80,14 +80,13 @@ class NTKAwareAxialRope2D(AxialRoPEBase):
     # b is teh rotary base: with theta_d = b**(-4*d/d_head), theta e {1,...,d_head/4}
     # default 10000 as in https://github.com/huggingface/transformers/blob/main/src/transformers/models/llama/modeling_llama.py
     # 
-    def __init__(self, dim, n_heads, b=10000., learnable_freqs=False, relative_canvas=True):
+    def __init__(self, dim, n_heads, b=10000., learnable_freqs=False, relative_canvas=True, frequency_aware=False):
 
         super().__init__(dim, n_heads, in_place=not learnable_freqs)
         self.learnable_freqs = learnable_freqs
     
-        d_head = dim // n_heads
 
-        freqs = torch.stack([torch.tensor([b ** (-4 * i / d_head) for i in range(1, n_heads * d_head // 4 + 1)], 
+        freqs = torch.stack([torch.tensor([b ** (-4 * i / dim) for i in range(1, n_heads * dim // 4 + 1)], 
                                         dtype=torch.float32)] *2)
         self.freqs = nn.Parameter(freqs.view(2, dim // 4, n_heads).mT.contiguous(), requires_grad=learnable_freqs)
 
