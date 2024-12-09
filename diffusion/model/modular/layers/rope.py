@@ -2,7 +2,8 @@ import torch
 from torch import nn
 import math
 from k_diffusion.models.axial_rope import bounding_box, centers, make_grid
-from k_diffusion.models.image_transformer_v2 import apply_rotary_emb, apply_rotary_emb_
+#from k_diffusion.models.image_transformer_v2 import apply_rotary_emb, apply_rotary_emb_
+from diffusion.model.modular.layers.custom_rope import apply_rotary_emb, apply_rotary_emb_
 from abc import ABC, abstractmethod
 
 
@@ -49,7 +50,6 @@ class AxialRoPEBase(AbstractPosEnc):
     def forward(self, pos):
         pass
 
-
 class AxialRoPE2D(AxialRoPEBase):
     def __init__(self, dim, n_heads, learnable_freqs=False, relative_canvas=True):
         super().__init__(dim, n_heads, in_place=not learnable_freqs)
@@ -75,6 +75,30 @@ class AxialRoPE2D(AxialRoPEBase):
         theta_w = pos[..., None, 1:2] * self.freqs[1].to(pos.dtype)
         return torch.cat((theta_h, theta_w), dim=-1) 
 
+class NTKAwareAxialRope2D(AxialRoPEBase):
+    
+    # b is teh rotary base: with theta_d = b**(-6*d/d_head)
+    # default 10000 as in https://github.com/huggingface/transformers/blob/main/src/transformers/models/llama/modeling_llama.py
+    # 
+    def __init__(self, dim, n_heads, b=10000., learnable_freqs=False, relative_canvas=True):
+
+        super().__init__(dim, n_heads, in_place=not learnable_freqs)
+        self.learnable_freqs = learnable_freqs
+    
+        d_head = dim // n_heads
+
+        freqs = torch.tensor([b ** (-6 * i / d_head) for i in range(d_head // 6)], dtype=torch.float32) # Why the d_head /6 ?
+        freqs = freqs.repeat(6)
+        freqs = torch.stack((freqs, freqs))
+        self.freqs = nn.Parameter(freqs.view(2, dim // 4, n_heads).mT.contiguous(), requires_grad=learnable_freqs)
+
+    def extra_repr(self):
+        return f"dim={self.freqs.shape[-1] * 4}, n_heads={self.freqs.shape[-2]}"
+
+    def forward(self, pos):
+        theta_h = pos[..., None, 0:1] * self.freqs[0].to(pos.dtype)
+        theta_w = pos[..., None, 1:2] * self.freqs[1].to(pos.dtype)
+        return torch.cat((theta_h, theta_w), dim=-1)
 
 def make_axial_pos_2d(h, w, pixel_aspect_ratio=1.0, align_corners=False, dtype=None, device=None, relative_pos=True):
     if relative_pos:

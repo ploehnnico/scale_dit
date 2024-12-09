@@ -1,4 +1,4 @@
-from diffusion.model.modular.layers.rope import AxialRoPE2D
+from diffusion.model.modular.layers.rope import AxialRoPE2D, NTKAwareAxialRope2D
 import torch
 from torch import nn
 import torch.nn.functional as F
@@ -122,6 +122,7 @@ class CondAttentionBlock(nn.Module):
         ###################################
         self.scale_rope = 1.0
         self.attention_scale = lambda num_tokens : 1.0 
+        self.rope_type = 'default'
         ###################################
 
     def extra_repr(self):
@@ -132,6 +133,10 @@ class CondAttentionBlock(nn.Module):
         x = self.norm(x, cond_norm)
         qkv = self.qkv_proj(x)
         pos = pos.to(qkv.dtype)
+        ######################################################
+        if self.rope_type == 'ntk':
+            self.pos_emb = NTKAwareAxialRope2D(self.d_head, self.n_heads) 
+        ######################################################
         theta = self.pos_emb(pos)
         q, k, v = rearrange(qkv, "n l (t nh e) -> t n nh l e", t=3, e=self.d_head)
         q, k = scale_for_cosine_sim(q, k, self.scale[:, None, None], 1e-6)
