@@ -9,26 +9,25 @@
 
 
 ## Problem
-Currently we are able to create up to 1024x1024px images directly from text to image models.
-When we are trying to create images that are double or four times the size, the model starts creating multiple instances of the given subject from the prompt or even creates absurd object structures. 
-For a prompt such as "a photo of a dog" we are getting multiple dog noses or eyes.
-He et al. found that the core issue lies in how convolutional layers in the model have a limited "perception field," meaning they can only "see" and process a small part of the image at a time.
-Proposed Solutions by he et al.:
-- Re-dilation: Dynamically adjusts how much of the image each convolutional layer considers during the image generation process, enabling the model to handle larger resolutions better.
-- Dispersed Convolution: A method to further improve how the model handles image details.
-- Noise-damped Classifier-Free Guidance: Helps reduce noise during image generation, leading to better texture and detail.
 
-With their solution they achive the keep the overall structure of an object (e.g. a house), but they still face the problem, that the objects the house is made of such as bricks appear in their original (trained-) size.
-This results in e.g. to small bricks for the respective house. 
+Currently, we can generate images up to 1024x1024 pixels using text-to-image models. However, when attempting to create images twice or four times larger, the models often produce multiple instances of the subject or generate distorted object structures.
+
+For example, when using the prompt "a photo of a dog," the output might include multiple dog noses, eyes, or even a second head. He et al. identified the core issue as the limited "perception field" of convolutional layers, which means they can only process a small portion of the image at a time.
+
+Proposed Solutions by He et al.:
+
+- Re-dilation: Dynamically adjusts the area each convolutional layer processes, allowing better handling of larger resolutions.
+- Dispersed Convolution: Improves the model's ability to process image details.
+- Noise-Damped Classifier-Free Guidance: Reduces noise during generation, enhancing texture and detail.
+
+While their solution preserves the overall object structure (e.g., a house), they encountered scaling issues where components like bricks appeared in their original, trained sizes, leading to objects with disproportionately small parts.
 
 ## Idea
-Besides the classical U-Nat architecture there are text to image models based on a transformer architecture (DiT).
-Additionally Rotary Position Embedding (RoPE) is a technique used in transformer models to help them understand the order of words or tokens in a sequence. Instead of adding fixed position information (like traditional positional embeddings), RoPE encodes positions by rotating the data in a way that preserves their relative positions mathematically. This allows the model to better handle long sequences and capture how words relate to each other, even when they are far apart.
-The idea is now to use the RoPE technique to generate larger images without loosing the context and further, because of the relative positioning, to generate largers images with correctly scaled objects in the image, such as the bricks from the House.
+In addition to classical U-Net architectures, transformer-based models like DiT offer an alternative. Rotary Position Embedding (RoPE) is a technique in transformer models that encodes positional information by rotating data, enabling better handling of long sequences. The goal is to apply RoPE for generating larger images without losing context and ensuring correctly scaled objects, such as appropriately sized bricks for a house.
 
 ## Approach
-We first tried to recreate the problem ob object repetition, when genereting images, that are large the the images from the training data. 
-In our case the trianihng data images are 256x256px.
+We first attempted to replicate the issue of object repetition when generating images larger than the training data size (256x256 pixels).
+Images with Intended Size
 
 ### Images with intended Size
 
@@ -40,16 +39,121 @@ In our case the trianihng data images are 256x256px.
 ![A Photo Of A Dog 512px](images/PhotoOfADog512.png)
 ![A Photo of A House With A Brick Roof 512px](images/PhotoOfAHouseWithABrickRoof512.png)
 
-Next we tried to manipulate the theta value from the RoPE in order to overcome this problem.
-The Idea is for a image double in size the theta value has to be half the original value (one). 
-For completness we tested also for to increse the value of theta.
+We then experimented with manipulating the theta value in RoPE to address this issue. The hypothesis was that for an image double the size, the theta value should be halved. For completeness, we also tested increasing the theta value.
 
 ### Theta Value Comparison on Images Double the Size (House)
 
 ![Theta Value Comparison](images/ThetaValueComparison.jpeg)
 
 
-## 2. Step ToDo's
+## Insights
+- We were unable to replicate the issue of multiple object instances. Instead, our results showed artifacts while maintaining the object's overall structure.
+
+- Adjusting the theta frequencies (RoPE scale) had a similar effect to scaling the grid due to the following function:
+
+``` 
+class AxialRoPE2D(AxialRoPEBase)
+[...]
+
+def forward(self, pos):
+        theta_h = pos[..., None, 0:1] * self.freqs[0].to(pos.dtype)
+        theta_w = pos[..., None, 1:2] * self.freqs[1].to(pos.dtype)
+        return torch.cat((theta_h, theta_w), dim=-1) 
+```
+
+This relationship has not been formally verified but is evident from the multiplication operation.
+
+We also considered transforming logarithmic space into linear space but have not yet tested this approach:
+
+```
+class AxialRoPE2D(AxialRoPEBase)
+[...]
+
+ log_min = math.log(min_freq)
+        log_max = math.log(max_freq)
+        freqs = torch.stack([torch.linspace(log_min, log_max, n_heads * dim // 4 + 1)[:-1].exp()] * 2)
+```
+
+## Recreate Images with different RoPE
+To ensure consistency, we saved one z-tensor (seed) for each test case. We tested four motifs:
+
+- brick house
+- portrait
+- dog
+- landscape
+
+![Brick House Base 64](images/BrickHouse/BrickHouse_64.png)
+![Portrait Base 64](images/Portrait/Portrait_64.png)
+
+We then adjusted the theta value (RoPE scale) and plotted the results:
+
+![Brick House Matplot RoPE Scale](images/BrickHouse/BrickHouse_64_thetaDiff.png)
+
+![Portrait Matplot RoPE Scale](images/Portrait/Portrait_64_thetaDiff.png)
+
+
+## Idea
+
+Summary of [Training-free Diffusion Model Adaptation](https://arxiv.org/abs/2306.08645):
+
+Diffusion models excel in text-to-image synthesis but struggle with generating images of varying sizes and aspect ratios, leading to defects like incomplete details at low resolutions and disorganized repetition at high resolutions. This paper identifies a statistical relationship between attention entropy and token quantity, revealing how spatial information aggregation affects these issues. To address this, the authors propose a scaling factor that adjusts attention entropy, improving visual fidelity, image quality, and text alignment across resolutions. The method achieves these enhancements without requiring additional training or fine-tuning.
+
+We applied their suggested adjustments to the attention scale, based on Figure 2 from the paper:
+
+![Lin et al. Fig 2](images/LinEtAlFig2.png)
+
+Our results:
+
+![Brickhouse with adjusted attention scale](images/BrickHouse/BrickHouse_R1_AttScalePaper.png)
+
+![Portrait with adjusted attention scale](images/Portrait/Portrait_R1_AttScalePaper.png)
+
+## Combining RoPE-Scale (R) and Attention-Scale (A)
+
+### Brick House
+#### R1.0 A1.5
+![](images/BrickHouse/BrickHouse_R1_A15.png)
+#### R1.0 A0.5
+![](images/BrickHouse/BrickHouse_R1_A05.png)
+#### R1.0 A1.1
+![](images/BrickHouse/BrickHouse_R1_A11.png)
+#### R1.1 A1.0
+![](images/BrickHouse/BrickHouse_R11_A10.png)
+#### R1.2 A1.5
+![](images/BrickHouse/BrickHouse_R12_A15.png)
+#### R1.5 A1.2
+![](images/BrickHouse/BrickHouse_R15_A12.png)
+#### R1.5 A2.0
+![](images/BrickHouse/BrickHouse_R15_A20.png)
+#### R1.5 A (Paper)
+![](images/BrickHouse/BrickHouse_R15_AttScalePaper.png)
+
+
+### Portrait
+#### R1.0 A1.5
+![](images/Portrait/Portrait_R1_A15.png)
+#### R1.0 A0.5
+![](images/Portrait/Portrait_R1_A05.png)
+#### R1.0 A1.1
+![](images/Portrait/Portrait_R1_A11.png)
+#### R1.1 A1.0
+![](images/Portrait/Portrait_R11_A10.png)
+#### R1.2 A1.5
+![](images/Portrait/Portrait_R12_A15.png)
+#### R1.5 A1.2
+![](images/Portrait/Portrait_R15_A12.png)
+#### R1.5 A2.0
+![](images/Portrait/Portrait_R15_A20.png)
+#### R1.5 A (Paper)
+![](images/Portrait/Portrait_R15_AttScalePaper.png)
+
+
+## Next Step
+
+Summary of [Lumina-Next](https://arxiv.org/abs/2406.18583)
+
+
+## ToDo's
 
 - array speichern nach ../../mount/MyDrive
 - [Numpy Save Link](https://numpy.org/doc/stable/reference/generated/numpy.save.html)
