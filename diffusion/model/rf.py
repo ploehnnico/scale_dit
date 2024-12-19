@@ -87,7 +87,7 @@ class RF(nn.Module, ABC):
         cond_dict = self.get_conditioning(t, **data_kwargs)
         pos = self.get_pos(zt)
 
-        vtheta = self.unet(zt, pos=pos, **cond_dict)
+        vtheta = self.unet(zt, pos=pos, **cond_dict, timestep=1)
         return ((z1 - x - vtheta) ** 2).mean(dim=list(range(1, len(x.shape))))
 
     @torch.no_grad()
@@ -109,7 +109,7 @@ class RF(nn.Module, ABC):
             
             if self.cfg_scale > 1.0:
                 uncond_dict = self.get_unconditional_conditioning(t, **data_kwargs)
-                vc_uncond = self.unet(z, pos=pos, **uncond_dict)
+                vc_uncond = self.unet(z, pos=pos, **uncond_dict, timestep=i)
                 z = z - dt * (vc_uncond + self.cfg_scale * (vc_cond - vc_uncond))
             else:
                 z = z - dt * vc_cond
