@@ -122,3 +122,24 @@ def make_axial_pos_2d(h, w, pixel_aspect_ratio=1.0, align_corners=False, dtype=N
         h_pos = centers(y_min, y_max, h, dtype=dtype, device=device)
         w_pos = centers(x_min, x_max, w, dtype=dtype, device=device)
     return make_grid(h_pos, w_pos)
+
+###################################
+
+def make_axial_pos_2d_custom(h, w, pixel_aspect_ratio=1.0, align_corners=False, dtype=None, device=None, relative_pos=True):
+    if relative_pos:
+        # Adjust bounding box to range from -2 to 2
+        y_min, y_max, x_min, x_max = -2, 2, -2, 2
+    else:
+        # This is an absolute positional range based on dimensions
+        y_min, y_max, x_min, x_max = -h / 2, h / 2, -w / 2, w / 2
+
+    if align_corners:
+        h_pos = torch.linspace(y_min, y_max, h, dtype=dtype, device=device)
+        w_pos = torch.linspace(x_min, x_max, w, dtype=dtype, device=device)
+    else:
+        h_pos = centers(y_min, y_max, h, dtype=dtype, device=device)
+        w_pos = centers(x_min, x_max, w, dtype=dtype, device=device)
+
+    return make_grid(h_pos, w_pos)
+
+###################################
