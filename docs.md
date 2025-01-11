@@ -166,3 +166,30 @@ Summary of [Lumina-Next](https://arxiv.org/abs/2406.18583)
 - Experimente:
     - seed mit 4 Bildern, 2 Motive; Nico: Landschaft, Hund; Linus: Haus, Portrait
     - Base, *2, theta plot, only attention scale, combination both (1.5 theta +others)
+ 
+
+## Yarn 
+
+The Yarn paper explains that Rotary Position Embeddings (RoPE) encode positional information using sinusoidal rotations. The frequencies for RoPE are determined by the formula:
+
+\[
+\theta_d = b^{-2d / |D|}
+\]
+
+Where:
+- \( d \) is the hidden dimension index.
+- \( |D| \) is the total dimensionality of the model's embedding space.
+- \( b = 10000 \) is the base frequency scaling factor.
+
+This configuration results in a geometric progression of frequencies across the embedding dimensions:
+- **Lower dimensions** are associated with **higher frequencies** (short wavelengths), capturing local positional information.
+- **Higher dimensions** are associated with **lower frequencies** (long wavelengths), capturing longer-range dependencies.
+
+The wavelength (\( \lambda_d \)) for each dimension is given by:
+
+\[
+\lambda_d = \frac{2\pi}{\theta_d} = 2\pi b^{2d / |D|}
+\]
+
+This wavelength defines how many tokens are required for a full rotation in the embedding space for a particular dimension. By assigning frequencies in this way, RoPE effectively encodes relative positional information within the embedding space.
+
