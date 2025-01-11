@@ -123,6 +123,8 @@ class CondAttentionBlock(nn.Module):
         self.scale_rope = 1.0
         self.attention_scale = lambda num_tokens : 1.0 
         self.rope_type = 'default'
+        self.time_aware_ntk = False
+        self.frequency_aware_ntk = False
         ###################################
 
     def extra_repr(self):
@@ -134,8 +136,14 @@ class CondAttentionBlock(nn.Module):
         qkv = self.qkv_proj(x)
         pos = pos.to(qkv.dtype)
         ######################################################
+        # attention scale ...
+        num_tokens = x.shape[1]
+        scale = self.attention_scale(num_tokens)
+
+        # NTK Aware rope
         if self.rope_type == 'ntk':
-            self.pos_emb = NTKAwareAxialRope2D(self.d_head, self.n_heads, timestep) 
+            self.pos_emb = NTKAwareAxialRope2D(self.d_head, self.n_heads, timestep=timestep, time_aware=self.time_aware_ntk,
+                                               frequency_aware=self.frequency_aware_ntk, num_tokens=num_tokens)
         ######################################################
         theta = self.pos_emb(pos)
         q, k, v = rearrange(qkv, "n l (t nh e) -> t n nh l e", t=3, e=self.d_head)
@@ -144,10 +152,6 @@ class CondAttentionBlock(nn.Module):
         q = self.pos_emb.apply_emb(q, theta)
         k = self.pos_emb.apply_emb(k, theta)
 
-        ######################################################
-        num_tokens = x.shape[1]
-        scale = self.attention_scale(num_tokens)
-        ######################################################
 
         x = F.scaled_dot_product_attention(q, k, v, scale=scale)
         x = rearrange(x, "n nh l e -> n l (nh e)")

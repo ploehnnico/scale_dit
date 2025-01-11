@@ -6,6 +6,7 @@ from k_diffusion.models.image_transformer_v2 import apply_rotary_emb, apply_rota
 #from diffusion.model.modular.layers.custom_rope import apply_rotary_emb, apply_rotary_emb_
 from abc import ABC, abstractmethod
 
+import numpy as np
 
 class AbstractPosEnc(nn.Module, ABC):
     def __init__(self, d_head, n_heads):
@@ -80,7 +81,8 @@ class NTKAwareAxialRope2D(AxialRoPEBase):
     # b is teh rotary base: with theta_d = b**(-4*d/d_head), theta e {1,...,d_head/4}
     # default 10000 as in https://github.com/huggingface/transformers/blob/main/src/transformers/models/llama/modeling_llama.py
     # 
-    def __init__(self, dim, n_heads, b=10000., learnable_freqs=False, relative_canvas=True, frequency_aware=False, timestep=1, ntk_factor=1.0):
+    def __init__(self, dim, n_heads, learnable_freqs=False, relative_canvas=True, 
+                 frequency_aware=False, time_aware=False, timestep=1, ntk_factor=1.0, num_tokens=1):
 
         super().__init__(dim, n_heads, in_place=not learnable_freqs)
         self.learnable_freqs = learnable_freqs
@@ -88,15 +90,24 @@ class NTKAwareAxialRope2D(AxialRoPEBase):
 
         ############ todo #################
         #freqs = torch.tensor([b ** (-4 * i / (n_heads*dim)) for i in range(1, n_heads * dim // 4 + 1)[::-1]], dtype=torch.float32).cuda() *timestep
-        b_prime = b * ntk_factor
-        freqs = torch.tensor([b_prime ** (-4 * i / (n_heads*dim)) for i in range(1, n_heads * dim // 4 + 1)[::-1]], dtype=torch.float32).cuda() * timestep
         # rescale frequencies
-        if relative_canvas:
-            log_min = math.log(math.pi)
-            log_max = math.log(10*math.pi)
+        min_freq = math.pi
+        max_freq = 10*math.pi
 
-            scaled_freq = (freqs - freqs.min()) / (freqs.max() - freqs.min())
-            freqs = torch.stack([(log_min + scaled_freq * (log_max - log_min)).exp()] *2)
+        b = max_freq
+
+        if frequency_aware:
+            L = num_tokens / 4
+            d_target = dim * np.emath.logn(b, L/(2*np.pi))
+            b_prime = b * ntk_factor**(dim / d_target)
+        
+        else:
+            b_prime = b * ntk_factor
+
+        log_min = math.log(min_freq)
+        log_max = math.log(b_prime)
+
+        freqs = torch.stack([torch.linspace(log_min, log_max, n_heads * dim // 4 + 1)[:-1].exp()] * 2)
 
         self.freqs = nn.Parameter(freqs.view(2, dim // 4, n_heads).mT.contiguous(), requires_grad=learnable_freqs)
         ###################################
