@@ -125,6 +125,7 @@ class CondAttentionBlock(nn.Module):
         self.rope_type = 'default'
         self.time_aware_ntk = False
         self.frequency_aware_ntk = False
+        self.ntk_factor = 1.0
         ###################################
 
     def extra_repr(self):
