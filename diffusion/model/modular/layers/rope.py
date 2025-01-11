@@ -111,7 +111,8 @@ class NTKAwareAxialRope2D(AxialRoPEBase):
         log_max = math.log(b)
         log_max_prime = math.log(b_prime)
 
-        f = torch.linspace(log_min, log_max, n_heads * dim // 4 + 1)[:-1].exp()
+        # theta_d = max(b'^(...), b^(...)*s)
+        f = torch.linspace(log_min, log_max, n_heads * dim // 4 + 1)[:-1].exp() * ntk_factor
         f_prime = torch.linspace(log_min, log_max_prime, n_heads * dim // 4 + 1)[:-1].exp()
         freqs = torch.stack([torch.maximum(f, f_prime)] * 2)
 
