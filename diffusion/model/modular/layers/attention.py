@@ -143,7 +143,7 @@ class CondAttentionBlock(nn.Module):
         # NTK Aware rope
         if self.rope_type == 'ntk':
             self.pos_emb = NTKAwareAxialRope2D(self.d_head, self.n_heads, timestep=timestep, time_aware=self.time_aware_ntk,
-                                               frequency_aware=self.frequency_aware_ntk, num_tokens=num_tokens)
+                                               frequency_aware=self.frequency_aware_ntk, num_tokens=num_tokens).to(x.device)
         ######################################################
         theta = self.pos_emb(pos)
         q, k, v = rearrange(qkv, "n l (t nh e) -> t n nh l e", t=3, e=self.d_head)
