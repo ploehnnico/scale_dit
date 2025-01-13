@@ -100,8 +100,7 @@ class NTKAwareAxialRope2D(AxialRoPEBase):
             L = num_tokens / 4
             d_target = dim * np.emath.logn(b, L/(2*np.pi))
             b_prime = b * (ntk_factor**(dim / d_target))
-
-        if time_aware:
+        elif time_aware:
             d_t = (dim -1) * timestep + 1
             b_prime = b * (ntk_factor**(dim/d_t))
         else:
