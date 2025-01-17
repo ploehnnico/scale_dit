@@ -99,7 +99,8 @@ class NTKAwareAxialRope2D(AxialRoPEBase):
         if frequency_aware:
             L = num_tokens / 4
             d_target = dim * np.emath.logn(b, L)
-            b_prime = b * (ntk_factor**(d_target/dim))
+            #b_prime = b * (ntk_factor**(d_target/dim))
+            b_prime = b * (dim/d_target)
         elif time_aware:
             d_t = (dim -1) * timestep + 1
             b_prime = b * (ntk_factor**(dim/d_t))
@@ -111,11 +112,13 @@ class NTKAwareAxialRope2D(AxialRoPEBase):
         log_min_prime = math.log(b_prime)
 
         # theta_d = max(b'^(...), b^(...)*s)
-        extra = torch.linspace(log_min, log_max, n_heads * dim // 4 + 1)[:-1].exp() * ntk_factor
-        f_prime = torch.linspace(log_min_prime, log_max, n_heads * dim // 4 + 1)[:-1].exp()
-
+        #extra = torch.linspace(log_min, log_max, n_heads * dim // 4 + 1)[:-1].exp() * ntk_factor
+        #f_prime = torch.linspace(log_min_prime, log_max, n_heads * dim // 4 + 1)[:-1].exp()
+        inter = torch.linspace(log_min, math.log(max_freq), n_heads * dim // 4 + 1).exp()
+        f_prime = torch.linspace(math.log(2*min_freq), log_min_prime, n_heads * dim // 4 + 1).exp()
         if frequency_aware:
-            f_prime = torch.minimum(extra, f_prime)
+            #f_prime = torch.minimum(extra, f_prime)
+            f_prime = torch.maximum(inter, f_prime)
 
         freqs = torch.stack([f_prime] *2)
 
