@@ -111,7 +111,9 @@ class NTKAwareAxialRope2D(AxialRoPEBase):
         f_prime = torch.linspace(math.log(b_prime), math.log(b_prime2), n_heads * dim // 4 + 1).exp()
 
         if frequency_aware:
-            f_prime = torch.linspace(math.log(b_prime), math.log())
+            f_prime = torch.linspace(math.log(b_prime), math.log(b_prime2), n_heads * dim // 4 + 1).exp()
+            inter = torch.linspace(math.log(min_freq), math.log(max_freq), n_heads * dim // 4 + 1).exp()
+            f_prime = torch.maximum(f_prime, inter)
         freqs = torch.stack([f_prime] *2)
 
         self.freqs = nn.Parameter(freqs.view(2, dim // 4, n_heads).mT.contiguous(), requires_grad=learnable_freqs)
