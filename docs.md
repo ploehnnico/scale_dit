@@ -8,7 +8,8 @@
 - [Lumina-Next](https://arxiv.org/abs/2406.18583)
 - [YaRN](https://arxiv.org/abs/2309.00071)
 - [HDit](https://arxiv.org/abs/2401.11605)
-
+- [NTK-Aware Scaled RoPE](https://www.reddit.com/r/LocalLLaMA/comments/14lz7j5/ntkaware_scaled_rope_allows_llama_models_to_have/)
+- [Dynamically Scaled RoPE](https://www.reddit.com/r/LocalLLaMA/comments/14mrgpr/dynamically_scaled_rope_further_increases/)
 
 ## Problem
 
