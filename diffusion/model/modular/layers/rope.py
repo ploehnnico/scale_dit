@@ -102,11 +102,11 @@ class NTKAwareAxialRope2D(AxialRoPEBase):
             #b_prime = b * (ntk_factor**(d_target/dim))
             t = 2*torch.linspace(math.log(1/4 * min_freq), math.log(max_freq), n_heads * dim // 4 + 1).exp()
             inter = torch.linspace(math.log(min_freq), math.log(max_freq), n_heads * dim // 4 + 1).exp()
-            frequencies = torch.maximum(inter, t)
+            frequencies = torch.maximum(inter, t)[:-1]
         elif time_aware:
             pass
         else:
-            frequencies = torch.linspace(math.log(min_freq), math.log(ntk_factor*b), n_heads * dim // 4 + 1).exp()
+            frequencies = torch.linspace(math.log(min_freq), math.log(ntk_factor*b), n_heads * dim // 4 + 1).exp()[:-1]
 
         freqs = torch.stack([frequencies] *2)
 
