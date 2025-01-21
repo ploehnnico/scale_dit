@@ -94,27 +94,21 @@ class NTKAwareAxialRope2D(AxialRoPEBase):
         min_freq = math.pi
         max_freq = 10*math.pi
 
-        b = min_freq
+        b = max_freq
 
         if frequency_aware:
             L = num_tokens / 4
             d_target = dim * np.emath.logn(b, L)
             #b_prime = b * (ntk_factor**(d_target/dim))
-            b_prime = b* ntk_factor
-            b_prime2 = max_freq * (dim/d_target)
-        elif time_aware:
-            d_t = (dim -1) * timestep + 1
-            b_prime = b * (ntk_factor**(dim/d_t))
-        else:
-            b_prime = b * ntk_factor
-
-        f_prime = torch.linspace(math.log(b_prime), math.log(b_prime2), n_heads * dim // 4 + 1).exp()
-
-        if frequency_aware:
-            f_prime = torch.linspace(math.log(b_prime), math.log(b_prime2), n_heads * dim // 4 + 1).exp()
+            t = 2*torch.linspace(math.log(1/4 * min_freq), math.log(max_freq), n_heads * dim // 4 + 1).exp()
             inter = torch.linspace(math.log(min_freq), math.log(max_freq), n_heads * dim // 4 + 1).exp()
-            f_prime = torch.maximum(f_prime, inter)
-        freqs = torch.stack([f_prime] *2)
+            frequencies = torch.maximum(inter, t)
+        elif time_aware:
+            pass
+        else:
+            frequencies = torch.linspace(math.log(min_freq), math.log(ntk_factor*b), n_heads * dim // 4 + 1).exp()
+
+        freqs = torch.stack([frequencies] *2)
 
         self.freqs = nn.Parameter(freqs.view(2, dim // 4, n_heads).mT.contiguous(), requires_grad=learnable_freqs)
         ###################################
