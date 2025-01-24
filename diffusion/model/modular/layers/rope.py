@@ -52,7 +52,7 @@ class AxialRoPEBase(AbstractPosEnc):
         pass
 
 class AxialRoPE2D(AxialRoPEBase):
-    def __init__(self, dim, n_heads, learnable_freqs=False, relative_canvas=True):
+    def __init__(self, dim, n_heads, learnable_freqs=False, relative_canvas=False):
         super().__init__(dim, n_heads, in_place=not learnable_freqs)
         self.learnable_freqs = learnable_freqs
 
@@ -74,9 +74,47 @@ class AxialRoPE2D(AxialRoPEBase):
     def forward(self, pos):
         theta_h = pos[..., None, 0:1] * self.freqs[0].to(pos.dtype)
         theta_w = pos[..., None, 1:2] * self.freqs[1].to(pos.dtype)
-        return torch.cat((theta_h, theta_w), dim=-1) 
+        return torch.cat((theta_h, theta_w), dim=-1)
+    
+class AxialRoPE2D(AxialRoPEBase):
+    def __init__(
+        self,
+        dim,
+        n_heads,
+        learnable_freqs=False,
+        relative_canvas=True,
+        in_place=False,
+        end_freq: float | None = None,
+    ):
+        super().__init__(dim, n_heads)
 
-class NTKAwareAxialRope2D(AxialRoPEBase):
+        if learnable_freqs:
+            assert not in_place, "In-place RoPE with learnable frequencies is not supported"
+        self.learnable_freqs = learnable_freqs
+
+        if relative_canvas:
+            assert end_freq is None, "End frequency is not supported for relative canvas"
+            start_freq = math.pi
+            end_freq = 10.0 * math.pi
+        else:
+            start_freq = 1.0
+            if end_freq is None:
+                end_freq = 1 / 10_000
+
+        log_start = math.log(start_freq)
+        log_end = math.log(end_freq)
+        freqs = torch.stack([torch.linspace(log_start, log_end, n_heads * dim // 2 + 1)[:-1].exp()] * 2)
+        self.freqs = nn.Parameter(freqs.view(2, dim // 2, n_heads).mT.contiguous(), requires_grad=learnable_freqs)
+
+    def extra_repr(self):
+        return f"dim={self.freqs.shape[-1] * 4}, n_heads={self.freqs.shape[-2]}"
+
+    def forward(self, pos):
+        theta_h = pos[..., None, 0:1] * self.freqs[0].to(pos.dtype)
+        theta_w = pos[..., None, 1:2] * self.freqs[1].to(pos.dtype)
+        return torch.cat((theta_h, theta_w), dim=-1)
+########################################################################################
+class NTKAwareAxialRope2D_old(AxialRoPEBase):
     
     # b is teh rotary base: with theta_d = b**(-4*d/d_head), theta e {1,...,d_head/4}
     # default 10000 as in https://github.com/huggingface/transformers/blob/main/src/transformers/models/llama/modeling_llama.py
@@ -120,8 +158,29 @@ class NTKAwareAxialRope2D(AxialRoPEBase):
         theta_h = pos[..., None, 0:1] * self.freqs[0].to(pos.dtype)
         theta_w = pos[..., None, 1:2] * self.freqs[1].to(pos.dtype)
         return torch.cat((theta_h, theta_w), dim=-1)
+    
+def make_axial_pos_2d(
+    h, w, pixel_aspect_ratio=1.0, align_corners=False, dtype=None, device=None, relative_pos=False, centered: bool = False
+):
+    if relative_pos:
+        y_min, y_max, x_min, x_max = bounding_box(h, w, pixel_aspect_ratio)
+    else:
+        y_min, y_max, x_min, x_max = -h / 2, h / 2, -w / 2, w / 2
 
-def make_axial_pos_2d(h, w, pixel_aspect_ratio=1.0, align_corners=False, dtype=None, device=None, relative_pos=True):
+    if not centered:
+        y_min, x_min = 0.0, 0.0
+        if not relative_pos:
+            y_max, x_max = h, w
+
+    if align_corners:
+        h_pos = torch.linspace(y_min, y_max, h, dtype=dtype, device=device)
+        w_pos = torch.linspace(x_min, x_max, w, dtype=dtype, device=device)
+    else:
+        h_pos = centers(y_min, y_max, h, dtype=dtype, device=device)
+        w_pos = centers(x_min, x_max, w, dtype=dtype, device=device)
+    return make_grid(h_pos, w_pos)
+##########################################
+def make_axial_pos_2d_old(h, w, pixel_aspect_ratio=1.0, align_corners=False, dtype=None, device=None, relative_pos=True):
     if relative_pos:
         y_min, y_max, x_min, x_max = bounding_box(h, w, pixel_aspect_ratio)
     else:
