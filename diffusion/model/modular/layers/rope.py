@@ -51,7 +51,7 @@ class AxialRoPEBase(AbstractPosEnc):
     def forward(self, pos):
         pass
 
-class AxialRoPE2D(AxialRoPEBase):
+class AxialRoPE2D_old(AxialRoPEBase):
     def __init__(self, dim, n_heads, learnable_freqs=False, relative_canvas=False):
         super().__init__(dim, n_heads, in_place=not learnable_freqs)
         self.learnable_freqs = learnable_freqs
@@ -114,7 +114,7 @@ class AxialRoPE2D(AxialRoPEBase):
         theta_w = pos[..., None, 1:2] * self.freqs[1].to(pos.dtype)
         return torch.cat((theta_h, theta_w), dim=-1)
 ########################################################################################
-class NTKAwareAxialRope2D_old(AxialRoPEBase):
+class NTKAwareAxialRope2D(AxialRoPEBase):
     
     # b is teh rotary base: with theta_d = b**(-4*d/d_head), theta e {1,...,d_head/4}
     # default 10000 as in https://github.com/huggingface/transformers/blob/main/src/transformers/models/llama/modeling_llama.py
