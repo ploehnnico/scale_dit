@@ -119,36 +119,38 @@ class NTKAwareAxialRope2D(AxialRoPEBase):
     # b is teh rotary base: with theta_d = b**(-4*d/d_head), theta e {1,...,d_head/4}
     # default 10000 as in https://github.com/huggingface/transformers/blob/main/src/transformers/models/llama/modeling_llama.py
     # 
-    def __init__(self, dim, n_heads, learnable_freqs=False, relative_canvas=True, 
-                 frequency_aware=False, time_aware=False, timestep=1, ntk_factor=1.0, num_tokens=1):
+    def __init__(
+        self,
+        dim,
+        n_heads,
+        learnable_freqs=False,
+        relative_canvas=True,
+        in_place=False,
+        end_freq: float | None = None,
+        ntk_factor = .5,
+        frequency_aware = False,
+        num_tokens=1
+    ):
+        super().__init__(dim, n_heads)
 
-        super().__init__(dim, n_heads, in_place=not learnable_freqs)
+        if learnable_freqs:
+            assert not in_place, "In-place RoPE with learnable frequencies is not supported"
         self.learnable_freqs = learnable_freqs
-    
 
-        ############ todo #################
-        #freqs = torch.tensor([b ** (-4 * i / (n_heads*dim)) for i in range(1, n_heads * dim // 4 + 1)[::-1]], dtype=torch.float32).cuda() *timestep
-        # rescale frequencies
-        min_freq = math.pi
-        max_freq = 10*math.pi
-
-        b = max_freq
-
-        if frequency_aware:
-            L = num_tokens / 4
-            d_target = dim * np.emath.logn(b, L)
-            #b_prime = b * (ntk_factor**(d_target/dim))
-            t = 2*torch.linspace(math.log(1/4 * min_freq), math.log(max_freq), n_heads * dim // 4 + 1).exp()
-            inter = torch.linspace(math.log(min_freq), math.log(max_freq), n_heads * dim // 4 + 1).exp()
-            frequencies = torch.maximum(inter, t)[:-1]
-        elif time_aware:
-            pass
+        if relative_canvas:
+            assert end_freq is None, "End frequency is not supported for relative canvas"
+            start_freq = math.pi
+            end_freq = 10.0 * math.pi
         else:
-            frequencies = torch.linspace(math.log(min_freq), math.log(ntk_factor*b), n_heads * dim // 4 + 1).exp()[:-1]
+            start_freq = 1.0
+            if end_freq is None:
+                end_freq = 1 / 10_000
 
-        freqs = torch.stack([frequencies] *2)
-
-        self.freqs = nn.Parameter(freqs.view(2, dim // 4, n_heads).mT.contiguous(), requires_grad=learnable_freqs)
+        log_start = math.log(start_freq)
+        log_end = math.log(.5 * end_freq)
+        freqs = torch.stack([torch.linspace(log_start, log_end, n_heads * dim // 2 + 1)[:-1].exp()] * 2)
+        self.freqs = nn.Parameter(freqs.view(2, dim // 2, n_heads).mT.contiguous(), requires_grad=learnable_freqs)
+                
         ###################################
 
     def extra_repr(self):
@@ -214,3 +216,8 @@ def make_axial_pos_2d_custom(h, w, pixel_aspect_ratio=1.0, align_corners=False, 
     return make_grid(h_pos, w_pos)
 
 ###################################
+if __name__ == "__main__":
+
+    rope = AxialRoPE2D(dim=32, n_heads=16, relative_canvas=False)
+
+    print(rope)
