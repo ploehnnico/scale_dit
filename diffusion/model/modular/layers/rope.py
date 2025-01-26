@@ -147,8 +147,8 @@ class NTKAwareAxialRope2D(AxialRoPEBase):
                 end_freq = 1 / 10_000
         
         if frequency_aware:
-            target_dim = 83
-            ntk_factor = ntk_factor ** (target_dim / dim)
+            target_dim = 83 # (L_prime * np.log((2*math.pi) / L) - np.log(sf)) // (np.log(ef) - np.log(sf))
+            ntk_factor = np.exp(256*np.log(.5) / 83) # np.exp(L_prime*np.log(.5)/83)
 
         end_freq_ntk = end_freq * ntk_factor
 
