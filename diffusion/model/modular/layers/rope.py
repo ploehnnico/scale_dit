@@ -145,11 +145,21 @@ class NTKAwareAxialRope2D(AxialRoPEBase):
             start_freq = 1.0
             if end_freq is None:
                 end_freq = 1 / 10_000
-            end_freq = end_freq * ntk_factor
+        
+        if frequency_aware:
+            target_dim = 83
+            ntk_factor = ntk_factor ** (target_dim / dim)
+
+        end_freq_ntk = end_freq * ntk_factor
 
         log_start = math.log(start_freq)
         log_end = math.log(end_freq)
-        freqs = torch.stack([torch.linspace(log_start, log_end, n_heads * dim // 2 + 1)[:-1].exp()] * 2)
+        log_end_ntk = math.log(end_freq_ntk)
+
+        interpolation = 0.5 * torch.linspace(log_start, log_end, n_heads * dim // 2 + 1)[:-1].exp()
+        ntk = torch.linspace(log_start, log_end_ntk, n_heads * dim // 2 + 1)[:-1].exp()
+     
+        freqs = torch.stack([torch.maximum(interpolation, ntk)] * 2)
         self.freqs = nn.Parameter(freqs.view(2, dim // 2, n_heads).mT.contiguous(), requires_grad=learnable_freqs)
                 
         ###################################
