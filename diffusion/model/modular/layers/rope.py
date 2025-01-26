@@ -82,7 +82,7 @@ class AxialRoPE2D(AxialRoPEBase):
         dim,
         n_heads,
         learnable_freqs=False,
-        relative_canvas=True,
+        relative_canvas=False,
         in_place=False,
         end_freq: float | None = None,
     ):
