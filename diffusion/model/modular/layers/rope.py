@@ -129,10 +129,15 @@ class NTKAwareAxialRope2D(AxialRoPEBase):
         end_freq: float | None = None,
         ntk_factor = 1.0,
         frequency_aware = False,
-        num_tokens=1
+        image_size = 512,
+        half = False
     ):
         super().__init__(dim, n_heads)
 
+        if half:
+            h = 4
+        else:
+            h = 2
         if learnable_freqs:
             assert not in_place, "In-place RoPE with learnable frequencies is not supported"
         self.learnable_freqs = learnable_freqs
@@ -147,8 +152,9 @@ class NTKAwareAxialRope2D(AxialRoPEBase):
                 end_freq = 1 / 10_000
         
         if frequency_aware:
-            target_dim = 83 # (L_prime * np.log((2*math.pi) / L) - np.log(sf)) // (np.log(ef) - np.log(sf))
-            ntk_factor = np.exp(256*np.log(.5) / 83) # np.exp(L_prime*np.log(.5)/83)
+            L = image_size / 2
+            target_dim = 83 # ((dim * n_heads // 2) * np.log((2*math.pi) / L) - np.log(sstart_freq)) // (np.log(end_freq) - np.log(start_freq))
+            ntk_factor = np.exp(256*np.log(.5) / 25) # np.exp((dim * n_heads // 2)*np.log(.5)/ target_dim)
 
         end_freq_ntk = end_freq * ntk_factor
 
@@ -156,11 +162,11 @@ class NTKAwareAxialRope2D(AxialRoPEBase):
         log_end = math.log(end_freq)
         log_end_ntk = math.log(end_freq_ntk)
 
-        interpolation = 0.5 * torch.linspace(log_start, log_end, n_heads * dim // 2 + 1)[:-1].exp()
-        ntk = torch.linspace(log_start, log_end_ntk, n_heads * dim // 2 + 1)[:-1].exp()
+        interpolation = 0.5 * torch.linspace(log_start, log_end, n_heads * dim // h + 1)[:-1].exp()
+        ntk = torch.linspace(log_start, log_end_ntk, n_heads * dim // h + 1)[:-1].exp()
      
         freqs = torch.stack([torch.maximum(interpolation, ntk)] * 2)
-        self.freqs = nn.Parameter(freqs.view(2, dim // 2, n_heads).mT.contiguous(), requires_grad=learnable_freqs)
+        self.freqs = nn.Parameter(freqs.view(2, dim // h, n_heads).mT.contiguous(), requires_grad=learnable_freqs)
                 
         ###################################
 
