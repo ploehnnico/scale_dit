@@ -130,7 +130,8 @@ class NTKAwareAxialRope2D(AxialRoPEBase):
         ntk_factor = 1.0,
         frequency_aware = False,
         image_size = 512,
-        half = False
+        half = False,
+        index = 25.0
     ):
         super().__init__(dim, n_heads)
 
@@ -154,7 +155,7 @@ class NTKAwareAxialRope2D(AxialRoPEBase):
         if frequency_aware:
             L = image_size / 2
             target_dim = 83 # ((dim * n_heads // 2) * np.log((2*math.pi) / L) - np.log(sstart_freq)) // (np.log(end_freq) - np.log(start_freq))
-            ntk_factor = np.exp(256*np.log(.5) / 25) # np.exp((dim * n_heads // 2)*np.log(.5)/ target_dim)
+            ntk_factor = np.exp(256*np.log(.5) / index) # np.exp((dim * n_heads // 2)*np.log(.5)/ target_dim)
 
         end_freq_ntk = end_freq * ntk_factor
 
