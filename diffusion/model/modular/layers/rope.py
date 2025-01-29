@@ -251,7 +251,7 @@ class NTKAwareAxialRope2D(AxialRoPEBase):
         return torch.cat((theta_h, theta_w), dim=-1)
     
 def make_axial_pos_2d(
-    h, w, pixel_aspect_ratio=1.0, align_corners=False, dtype=None, device=None, relative_pos=True, centered: bool = False
+    h, w, pixel_aspect_ratio=1.0, align_corners=False, dtype=None, device=None, relative_pos=True, centered: bool = True
 ):
     if relative_pos:
         y_min, y_max, x_min, x_max = bounding_box(h, w, pixel_aspect_ratio)
