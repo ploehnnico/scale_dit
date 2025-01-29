@@ -113,6 +113,75 @@ class AxialRoPE2D(AxialRoPEBase):
         theta_h = pos[..., None, 0:1] * self.freqs[0].to(pos.dtype)
         theta_w = pos[..., None, 1:2] * self.freqs[1].to(pos.dtype)
         return torch.cat((theta_h, theta_w), dim=-1)
+    
+class RoPECustom(AxialRoPEBase):
+    def __init__(
+        self,
+        dim,
+        n_heads,
+        learnable_freqs=False,
+        relative_canvas=False,
+        in_place=False,
+        end_freq: float | None = None,
+        ntk = False,
+        ntk_factor = 1.,
+        interpolation = True,
+        frequency_aware = False,
+        half = False,
+        d_target=1
+    ):
+        super().__init__(dim, n_heads)
+
+        if learnable_freqs:
+            assert not in_place, "In-place RoPE with learnable frequencies is not supported"
+        self.learnable_freqs = learnable_freqs
+
+        if relative_canvas:
+            assert end_freq is None, "End frequency is not supported for relative canvas"
+            start_freq = math.pi
+            end_freq = 10.0 * math.pi
+        else:
+            start_freq = 1.0
+            if end_freq is None:
+                end_freq = 1 / 10_000
+
+        if half:
+            d_head = n_heads * dim // 4
+        else: 
+            d_head = n_heads * dim // 2
+        
+        f_rope = torch.linspace(math.log(start_freq), math.log(end_freq), d_head + 1)[:-1].exp()
+
+        if ntk and not frequency_aware:
+            end_freq = end_freq * ntk_factor
+            rope = torch.linspace(math.log(start_freq), math.log(end_freq), d_head + 1)[:-1].exp()
+        
+        elif ntk and frequency_aware:
+            ntk_factor = np.exp(np.log(2. - (not relative_canvas) * 1.5) * d_head/d_target)
+            #ntk_factor = np.exp(np.log(.5) * d_head/d_target)
+            end_freq = end_freq * ntk_factor
+            rope = torch.linspace(math.log(start_freq), math.log(end_freq), d_head + 1)[:-1].exp()
+            if relative_canvas:
+                rope = torch.minimum(2.*f_rope, rope)
+            else:
+                rope = torch.maximum(.5*f_rope, rope)
+        elif interpolation and not relative_canvas:
+            rope = .5*f_rope
+        elif not interpolation and relative_canvas:
+            rope = 2.*f_rope
+        else:
+            rope = f_rope
+
+        freqs = torch.stack([rope] * 2)
+        self.freqs = nn.Parameter(freqs.view(2, dim // 2, n_heads).mT.contiguous(), requires_grad=learnable_freqs)
+
+    def extra_repr(self):
+        return f"dim={self.freqs.shape[-1] * 4}, n_heads={self.freqs.shape[-2]}"
+
+    def forward(self, pos):
+        theta_h = pos[..., None, 0:1] * self.freqs[0].to(pos.dtype)
+        theta_w = pos[..., None, 1:2] * self.freqs[1].to(pos.dtype)
+        return torch.cat((theta_h, theta_w), dim=-1)
 ########################################################################################
 class NTKAwareAxialRope2D(AxialRoPEBase):
     
