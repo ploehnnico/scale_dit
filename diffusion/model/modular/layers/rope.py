@@ -130,7 +130,9 @@ class RoPECustom(AxialRoPEBase):
         interpolation = True,
         frequency_aware = False,
         half = False,
-        d_target=1
+        d_target=1,
+        other = True,
+        fact = 1.0
     ):
         super().__init__(dim, n_heads)
 
@@ -171,6 +173,11 @@ class RoPECustom(AxialRoPEBase):
             rope = .5*f_rope
         elif not interpolation and relative_canvas:
             rope = 2.*f_rope
+        elif other:
+            start_freq = fact * start_freq
+            end_freq = .5 * end_freq
+            rope = 2.*torch.linspace(math.log(start_freq), math.log(end_freq), d_head + 1)[:-1].exp()
+            rope = torch.minimum(rope, 2.*f_rope)
         else:
             rope = f_rope
 
