@@ -182,8 +182,10 @@ class RoPECustom(AxialRoPEBase):
             rope = f_rope
 
         freqs = torch.stack([rope] * 2)
-        if half:
-            self.freqs = nn.Parameter(freqs.view(2, d_head // n_heads, n_heads).mT.contiguous(), requires_grad=learnable_freqs)
+
+        self.freqs = nn.Parameter(freqs.view(2, d_head // n_heads, n_heads).mT.contiguous(), requires_grad=learnable_freqs)
+
+
 
     def extra_repr(self):
         return f"dim={self.freqs.shape[-1] * 4}, n_heads={self.freqs.shape[-2]}"
