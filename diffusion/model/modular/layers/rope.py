@@ -103,10 +103,10 @@ class AxialRoPE2D(AxialRoPEBase):
 
         log_start = math.log(start_freq)
         log_end = math.log(end_freq)
-        #freqs = torch.stack([torch.linspace(log_start, log_end, n_heads * dim // 2 + 1)[:-1].exp()] * 2)
-        freqs = torch.stack([torch.linspace(log_start, log_end, n_heads * dim // 4 + 1)[:-1].exp()] * 2)
-        #self.freqs = nn.Parameter(freqs.view(2, dim // 2, n_heads).mT.contiguous(), requires_grad=learnable_freqs)
-        self.freqs = nn.Parameter(freqs.view(2, dim // 4, n_heads).mT.contiguous(), requires_grad=learnable_freqs)
+        freqs = torch.stack([torch.linspace(log_start, log_end, n_heads * dim // 2 + 1)[:-1].exp()] * 2)
+        #freqs = torch.stack([torch.linspace(log_start, log_end, n_heads * dim // 4 + 1)[:-1].exp()] * 2)
+        self.freqs = nn.Parameter(freqs.view(2, dim // 2, n_heads).mT.contiguous(), requires_grad=learnable_freqs)
+        #self.freqs = nn.Parameter(freqs.view(2, dim // 4, n_heads).mT.contiguous(), requires_grad=learnable_freqs)
 
     def extra_repr(self):
         return f"dim={self.freqs.shape[-1] * 4}, n_heads={self.freqs.shape[-2]}"
@@ -259,7 +259,7 @@ class NTKAwareAxialRope2D(AxialRoPEBase):
         return torch.cat((theta_h, theta_w), dim=-1)
     
 def make_axial_pos_2d(
-    h, w, pixel_aspect_ratio=1.0, align_corners=False, dtype=None, device=None, relative_pos=True, centered: bool = True
+    h, w, pixel_aspect_ratio=1.0, align_corners=False, dtype=None, device=None, relative_pos=False, centered: bool = False
 ):
     if relative_pos:
         y_min, y_max, x_min, x_max = bounding_box(h, w, pixel_aspect_ratio)
