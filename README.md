@@ -21,6 +21,7 @@ We identiy the reason for these behaviours as the impact the rescaling of the im
 
 These techniques enable effective image size extrapolation without requiring additional training, improving computational efficiency and enhancing image quality.
 
+![](images/result.png)
 # Disclaimer
 
 We have developed a plug-and-play solution using a Google Colab notebook. Similar to Jupyter notebooks, our implementation consists of two separate notebooks: an UnCLIP notebook and a T2I notebook.
