@@ -1,4 +1,4 @@
-from diffusion.model.modular.layers.rope import AxialRoPE2D, NTKAwareAxialRope2D
+from diffusion.model.modular.layers.rope import AxialRoPE2D
 import torch
 from torch import nn
 import torch.nn.functional as F
