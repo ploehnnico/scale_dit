@@ -6,8 +6,6 @@ We have developed a plug-and-play solution using a Google Colab notebook. Simila
 
 Due to limited GPU resources, we have optimized this solution specifically for Google Colab. However, it is also possible to run the notebooks in a local Jupyter environment. In that case, you will need to set up your own environment following the instructions provided in this document.
 
-[Documentation](./docs.md)
-
 # Diffusion
 Basics codebase for inference on CompVis internal diffusion transformer checkpoints. Do not distribute.
 
