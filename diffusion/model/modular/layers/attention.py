@@ -139,7 +139,7 @@ class CondAttentionBlock(nn.Module):
         theta = self.pos_emb(pos)
         q, k, v = rearrange(qkv, "n l (t nh e) -> t n nh l e", t=3, e=self.d_head)
         q, k = scale_for_cosine_sim(q, k, self.scale[:, None, None], 1e-6)
-        theta = theta.movedim(-2, -3) * self.scale_rope
+        theta = theta.movedim(-2, -3)
         q = self.pos_emb.apply_emb(q, theta)
         k = self.pos_emb.apply_emb(k, theta)
 

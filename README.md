@@ -2,6 +2,10 @@
 
 This repository provides an implementation of training-free image scaling techniques in Diffusion Transformers. Instead of requiring additional training or fine-tuning, these methods leverage modifications to Rotary Position Embeddings (RoPE) and attention scaling to improve the generation of higher-resolution images while reducing duplication artifacts and aliasing.
 
+### Problem
+
+We identify the main problems that 
+
 ### Key Methods
 
 - **Linear theta rescaling**: Naively bringing back the positional grid to the normal range by linearly scaling the frequency vector.
