@@ -1,5 +1,11 @@
 # Practical Image & Vision Synthesis - Scale extrapolation in diffusion transformers
 
+# Disclaimer
+
+We have developed a plug-and-play solution using a Google Colab notebook. Similar to Jupyter notebooks, our implementation consists of two separate notebooks: an UnCLIP notebook and a T2I notebook.
+
+Due to limited GPU resources, we have optimized this solution specifically for Google Colab. However, it is also possible to run the notebooks in a local Jupyter environment. In that case, you will need to set up your own environment following the instructions provided in this document.
+
 [Documentation](./docs.md)
 
 # Diffusion
