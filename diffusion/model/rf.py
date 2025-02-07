@@ -141,8 +141,7 @@ class LatentRF2D(RF):
     def get_pos(self, x: Float[torch.Tensor, "B C *DIM"]) -> Float[torch.Tensor, "B *DIM c"]:
         B, _, *DIMS = x.shape
 
-        if self.grid_type == "default":
-            pos = make_axial_pos_2d(*DIMS, device=x.device).view(1, *DIMS, -1).expand(B, -1, -1, -1)
+        pos = make_axial_pos_2d(*DIMS, device=x.device).view(1, *DIMS, -1).expand(B, -1, -1, -1)
         return pos.movedim(-1, 1)
 
     def sample(
