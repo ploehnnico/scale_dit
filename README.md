@@ -8,8 +8,8 @@ The goal is to generate images bigger than the training image size without retra
 
 ### Problem
 
-Naively scaling up the image results in blurry images, artefacts and doublication effects.
-
+Naively scaling up the image results in blurry images, artifacts and doublication effects.
+![](images/problem.png)
 
 ### Key Methods
 We identiy the reason for these behaviours as the impact the rescaling of the image size has on the positional embeddings and investigate several methods to alleviate these issues.
