@@ -23,6 +23,7 @@ These techniques enable effective image size extrapolation without requiring add
 
 ![](images/result.png)
 # Disclaimer
+All results can be found in the [notebook folder](/notebooks). 
 
 We have developed a plug-and-play solution using a Google Colab notebook. Similar to Jupyter notebooks, our implementation consists of two separate notebooks: an UnCLIP notebook and a T2I notebook.
 
