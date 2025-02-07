@@ -10,7 +10,7 @@ import numpy as np
 from k_diffusion.models.image_transformer_v2 import MappingNetwork, tag_module, Linear, layers
 from abc import ABC, abstractmethod
 
-from diffusion.model.modular.layers.rope import make_axial_pos_2d, make_axial_pos_2d_custom
+from diffusion.model.modular.layers.rope import make_axial_pos_2d
 
 class RF(nn.Module, ABC):
     def __init__(
@@ -133,9 +133,6 @@ class LatentRF2D(RF):
         super().__init__(**kwargs)
         self.ae = ae
         self.val_shape = val_shape
-        ###################################
-        self.grid_type = "default"
-        ###################################
     
     def forward(self, x: Float[torch.Tensor, "b ..."], **data_kwargs) -> Float[torch.Tensor, "b"]:
         latent = self.ae.encode(x)
@@ -144,12 +141,8 @@ class LatentRF2D(RF):
     def get_pos(self, x: Float[torch.Tensor, "B C *DIM"]) -> Float[torch.Tensor, "B *DIM c"]:
         B, _, *DIMS = x.shape
 
-        ###################################
         if self.grid_type == "default":
             pos = make_axial_pos_2d(*DIMS, device=x.device).view(1, *DIMS, -1).expand(B, -1, -1, -1)
-        elif self.grid_type == "custom":
-            pos = make_axial_pos_2d_custom(*DIMS, device=x.device).view(1, *DIMS, -1).expand(B, -1, -1, -1)
-        ###################################
         return pos.movedim(-1, 1)
 
     def sample(
