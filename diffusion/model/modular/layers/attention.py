@@ -120,12 +120,7 @@ class CondAttentionBlock(nn.Module):
         self.dropout = nn.Dropout(dropout)
         self.out_proj = apply_wd(zero_init(Linear(d_model, d_model, bias=False)))
         ###################################
-        self.scale_rope = 1.0
         self.attention_scale = lambda num_tokens : 1.0 
-        self.rope_type = 'default'
-        self.time_aware_ntk = False
-        self.frequency_aware_ntk = False
-        self.ntk_factor = 1.0
         ###################################
 
     def extra_repr(self):
