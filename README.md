@@ -1,5 +1,16 @@
 # Practical Image & Vision Synthesis - Scale extrapolation in diffusion transformers
 
+This repository provides an implementation of training-free image scaling techniques in Diffusion Transformers. Instead of requiring additional training or fine-tuning, these methods leverage modifications to Rotary Position Embeddings (RoPE) and attention scaling to improve the generation of higher-resolution images while reducing duplication artifacts and aliasing.
+
+### Key Methods
+
+- **Linear theta rescaling**: Naively bringing back the positional grid to the normal range by linearly scaling the frequency vector.
+- **NTK-Aware RoPE**: Balances interpolation and extrapolation effects based on NTK methods.
+- **Frequency-Aware RoPE**: Ensures appropriate frequency scaling to maintain spatial coherence.
+- **Attention Scaling**: Dynamically adjusts attention entropy to prevent information loss when increasing resolution.
+
+These techniques enable effective image size extrapolation without requiring additional training, improving computational efficiency and enhancing image quality.
+
 # Disclaimer
 
 We have developed a plug-and-play solution using a Google Colab notebook. Similar to Jupyter notebooks, our implementation consists of two separate notebooks: an UnCLIP notebook and a T2I notebook.
