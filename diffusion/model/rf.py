@@ -87,7 +87,7 @@ class RF(nn.Module, ABC):
         cond_dict = self.get_conditioning(t, **data_kwargs)
         pos = self.get_pos(zt)
 
-        vtheta = self.unet(zt, pos=pos, **cond_dict, timestep=1)
+        vtheta = self.unet(zt, pos=pos, **cond_dict)
         return ((z1 - x - vtheta) ** 2).mean(dim=list(range(1, len(x.shape))))
 
     @torch.no_grad()

@@ -87,7 +87,7 @@ class CATransformer(nn.Module):
         )
 
     def forward(
-        self, x: Float[torch.Tensor, "B C *DIMS"], pos: Float[torch.Tensor, "B cn *DIM"], x_cross, cond_norm, timestep
+        self, x: Float[torch.Tensor, "B C *DIMS"], pos: Float[torch.Tensor, "B cn *DIM"], x_cross, cond_norm
     ):
 
         x = rearrange(x, "b c ... -> b ... c")
@@ -100,7 +100,7 @@ class CATransformer(nn.Module):
         B, *DIMS, C = x.shape
         x = x.reshape(B, -1, C)
         pos = pos.reshape(B, -1, C_pos)
-        x = self.mid_level(x, pos=pos, x_cross=x_cross, cond_norm=cond_norm, timestep=timestep)
+        x = self.mid_level(x, pos=pos, x_cross=x_cross, cond_norm=cond_norm)
         x = x.reshape(B, *DIMS, C)
         pos = pos.reshape(B, *DIMS, C_pos)
         x = self.mid_split(x)

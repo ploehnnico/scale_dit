@@ -26,7 +26,7 @@ class TransformerLayer(nn.Module):
         self.self_attn = CondAttentionBlock(d_model, d_cond_norm, d_head, dropout)
         self.ff = FeedForwardBlock(d_model, d_ff, d_cond_norm, dropout)
 
-    def forward(self, x, pos, cond_norm, timestep):
+    def forward(self, x, pos, cond_norm):
         x = checkpoint(self.self_attn, x, pos, cond_norm)
         x = checkpoint(self.ff, x, cond_norm)
         return x
@@ -49,8 +49,8 @@ class CrossTransformerLayer(nn.Module):
         self.cross_attn = CondCrossAttentionBlock(d_model, d_cross, d_cond_norm, d_head, dropout)
         self.ff = FeedForwardBlock(d_model, d_ff, d_cond_norm, dropout)
 
-    def forward(self, x: Float[torch.Tensor, "B L C"], pos, x_cross, cond_norm, timestep, cross_mask=None):
-        x = checkpoint(self.self_attn, x, pos, cond_norm, timestep)
+    def forward(self, x: Float[torch.Tensor, "B L C"], pos, x_cross, cond_norm, cross_mask=None):
+        x = checkpoint(self.self_attn, x, pos, cond_norm)
         x_skip = x
         x = checkpoint(self.cross_attn, x, x_cross, cond_norm)
 
@@ -131,7 +131,7 @@ class CondAttentionBlock(nn.Module):
     def extra_repr(self):
         return f"d_head={self.d_head},"
 
-    def forward(self, x, pos, cond_norm, timestep):
+    def forward(self, x, pos, cond_norm):
         skip = x
         x = self.norm(x, cond_norm)
         qkv = self.qkv_proj(x)
