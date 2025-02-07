@@ -105,11 +105,11 @@ class RF(nn.Module, ABC):
             pos = self.get_pos(z)
 
             cond_dict = self.get_conditioning(t, **data_kwargs)
-            vc_cond = self.unet(z, pos=pos, **cond_dict, timestep=i)
+            vc_cond = self.unet(z, pos=pos, **cond_dict)
             
             if self.cfg_scale > 1.0:
                 uncond_dict = self.get_unconditional_conditioning(t, **data_kwargs)
-                vc_uncond = self.unet(z, pos=pos, **uncond_dict, timestep=i)
+                vc_uncond = self.unet(z, pos=pos, **uncond_dict)
                 z = z - dt * (vc_uncond + self.cfg_scale * (vc_cond - vc_uncond))
             else:
                 z = z - dt * vc_cond
